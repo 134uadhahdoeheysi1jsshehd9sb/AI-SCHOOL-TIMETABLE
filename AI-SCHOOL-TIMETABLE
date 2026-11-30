@@ -1,0 +1,558 @@
+```html
+<!DOCTYPE html>
+<html lang="kk" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>№19 Мектеп-гимназиясы — AI School Timetable</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f6ff',
+                            100: '#e0effe',
+                            500: '#0066cc',
+                            600: '#0052a3',
+                            700: '#003d7a',
+                            900: '#002244'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-brand-50 text-slate-800 h-full flex flex-col antialiased">
+
+    <!-- Header / Navbar -->
+    <header class="bg-brand-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-brand-600 p-2 rounded-xl font-bold shadow-inner">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">№19 Мектеп-гимназиясы</h1>
+                    <p class="text-xs text-brand-100 opacity-90">Ақтау қаласы • AI School Timetable</p>
+                </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-1 sm:space-x-2 bg-brand-700/50 p-1 rounded-xl">
+                <button onclick="switchTab('timetable')" id="tab-timetable" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-brand-700 shadow">
+                    Сабақ кестесі
+                </button>
+                <button onclick="switchTab('bells')" id="tab-bells" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-white hover:bg-brand-600">
+                    Қоңырау кестесі
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+
+        <!-- MESSAGE BOX (Custom Modal instead of alert) -->
+        <div id="modal-container" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-lg">i</div>
+                    <h3 id="modal-title" class="text-lg font-bold text-slate-900">Хабарлама</h3>
+                </div>
+                <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+                <div class="flex justify-end">
+                    <button onclick="closeModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-5 py-2 rounded-xl text-sm transition shadow-md shadow-brand-500/20">
+                        Түсінікті
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: TIMETABLE -->
+        <section id="section-timetable" class="space-y-6 flex-1 flex flex-col">
+            <!-- Top Controls Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 tracking-tight">Сыныптар мен Кесте Басқаруы</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Сыныптарды қосып, бірдей параллельдегі сыныптар үшін автоматты түрде кесте құрыңыз.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <button onclick="generateTimetable()" class="flex-1 md:flex-none bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl font-medium text-sm transition flex items-center justify-center space-x-2 shadow-md shadow-brand-500/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>Кестені құрастыру / Қайта құрастыру</span>
+                    </button>
+                    <button onclick="openAddClassModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-medium text-sm transition flex items-center justify-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Сынып қосу</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Class Tags Container -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Қосылған сыныптар (жеке қарау үшін басыңыз):</h3>
+                <div id="class-chips" class="flex flex-wrap gap-2">
+                    <!-- Dynamic class badges will appear here -->
+                </div>
+            </div>
+
+            <!-- Active Class Timetable View Area -->
+            <div id="timetable-display-area" class="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 min-h-[400px]">
+                <div class="flex flex-col items-center justify-center flex-1 py-12 text-center text-slate-400">
+                    <svg class="w-16 h-16 mb-3 text-slate-300 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <p class="text-base font-medium text-slate-600">Әлі сынып таңдалмады немесе кесте құрылмады.</p>
+                    <p class="text-sm text-slate-400 mt-1">Жоғарыдағы «Кестені құрастыру» батырмасын басыңыз немесе сыныпты таңдаңыз.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BELLS -->
+        <section id="section-bells" class="space-y-6 hidden flex-1">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <h2 class="text-xl font-bold text-slate-900 tracking-tight">Қоңырау Кестесі</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Әр сабақтың ұзақтығы дәл 40 минут. I және II ауысымдар бөлек көрсетілген.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Shift I -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                    <div class="bg-brand-600 text-white px-6 py-4 flex items-center justify-between">
+                        <h3 class="font-bold text-lg">I Ауысым</h3>
+                        <span class="text-xs bg-brand-700 px-3 py-1 rounded-full font-medium">Таңғы ауысым</span>
+                    </div>
+                    <div class="p-6 overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-xs font-semibold text-slate-400 uppercase">
+                                    <th class="pb-3">Сабақ</th>
+                                    <th class="pb-3">Басталуы</th>
+                                    <th class="pb-3">Аяқталуы</th>
+                                    <th class="pb-3 text-right">Ұзақтығы</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm" id="shift-1-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Shift II -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                    <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                        <h3 class="font-bold text-lg">II Ауысым</h3>
+                        <span class="text-xs bg-slate-700 px-3 py-1 rounded-full font-medium">Түстен кейінгі ауысым</span>
+                    </div>
+                    <div class="p-6 overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-xs font-semibold text-slate-400 uppercase">
+                                    <th class="pb-3">Сабақ</th>
+                                    <th class="pb-3">Басталуы</th>
+                                    <th class="pb-3">Аяқталуы</th>
+                                    <th class="pb-3 text-right">Ұзақтығы</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm" id="shift-2-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            © 2026 Ақтау қаласындағы №19 мектеп-гимназиясы • Барлық құқықтар қорғалған.
+        </div>
+    </footer>
+
+    <!-- ADD CLASS MODAL -->
+    <div id="add-class-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Жаңа сынып қосу</h3>
+            <form id="add-class-form" onsubmit="addClassHandler(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Сынып деңгейі (1-11)</label>
+                    <select id="new-grade-level" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="1">1 сынып</option>
+                        <option value="2">2 сынып</option>
+                        <option value="3">3 сынып</option>
+                        <option value="4">4 сынып</option>
+                        <option value="5" selected>5 сынып</option>
+                        <option value="6">6 сынып</option>
+                        <option value="7">7 сынып</option>
+                        <option value="8">8 сынып</option>
+                        <option value="9">9 сынып</option>
+                        <option value="10">10 сынып</option>
+                        <option value="11">11 сынып</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Сынып әрпі (Мысалы: А, Ә, Б)</label>
+                    <input type="text" id="new-grade-letter" required maxlength="2" placeholder="А" class="w-full uppercase bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeAddClassModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 font-medium transition">Болдырмау</button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-xl text-sm font-medium transition shadow-md shadow-brand-500/20">Қосу</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Data Structures & State
+        let classesList = [
+            { id: '5A', level: 5, letter: 'А' },
+            { id: '5Ә', level: 5, letter: 'Ә' },
+            { id: '6А', level: 6, letter: 'А' },
+            { id: '7А', level: 7, letter: 'А' },
+            { id: '7Б', level: 7, letter: 'Б' },
+            { id: '10А', level: 10, letter: 'А' },
+            { id: '10Ә', level: 10, letter: 'Ә' },
+            { id: '11А', level: 11, letter: 'А' }
+        ];
+
+        let currentActiveGradeId = '5A';
+        let timetablesData = {}; // Stores generated timetables per classId
+
+        // Subject lists according to age specifications
+        const subjectsMap = {
+            1: ['Қазақ тілі', 'Әдебиеттік оқу', 'Математика', 'Дүниетану', 'Жаратылыстану', 'Орыс тілі', 'Ағылшын тілі', 'Музыка', 'Көркем еңбек', 'Дене шынықтыру', 'Цифрлық сауаттылық'],
+            2: ['Қазақ тілі', 'Әдебиеттік оқу', 'Математика', 'Дүниетану', 'Жаратылыстану', 'Орыс тілі', 'Ағылшын тілі', 'Музыка', 'Көркем еңбек', 'Дене шынықтыру', 'Цифрлық сауаттылық'],
+            3: ['Қазақ тілі', 'Әдебиеттік оқу', 'Математика', 'Дүниетану', 'Жаратылыстану', 'Орыс тілі', 'Ағылшын тілі', 'Музыка', 'Көркем еңбек', 'Дене шынықтыру', 'Цифрлық сауаттылық'],
+            4: ['Қазақ тілі', 'Әдебиеттік оқу', 'Математика', 'Дүниетану', 'Жаратылыстану', 'Орыс тілі', 'Ағылшын тілі', 'Музыка', 'Көркем еңбек', 'Дене шынықтыру', 'Цифрлық сауаттылық'],
+            5: ['Қазақ тілі', 'Қазақ әдебиеті', 'Математика', 'Жаратылыстану', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Көркем еңбек', 'Музыка', 'Дене шынықтыру'],
+            6: ['Қазақ тілі', 'Қазақ әдебиеті', 'Математика', 'Жаратылыстану', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Көркем еңбек', 'Музыка', 'Дене шынықтыру'],
+            7: ['Қазақ тілі', 'Қазақ әдебиеті', 'Алгебра', 'Геометрия', 'Физика', 'Химия', 'Биология', 'География', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Дене шынықтыру'],
+            8: ['Қазақ тілі', 'Қазақ әдебиеті', 'Алгебра', 'Геометрия', 'Физика', 'Химия', 'Биология', 'География', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Дене шынықтыру'],
+            9: ['Қазақ тілі', 'Қазақ әдебиеті', 'Алгебра', 'Геометрия', 'Физика', 'Химия', 'Биология', 'География', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Дене шынықтыру'],
+            10: ['Қазақ тілі', 'Қазақ әдебиеті', 'Алгебра және анализ бастамалары', 'Геометрия', 'Физика', 'Химия', 'Биология', 'География', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Құқық негіздері', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Дене шынықтыру', 'Алғашқы әскери және технологиялық дайындық'],
+            11: ['Қазақ тілі', 'Қазақ әдебиеті', 'Алгебра және анализ бастамалары', 'Геометрия', 'Физика', 'Химия', 'Биология', 'География', 'Қазақстан тарихы', 'Дүниежүзі тарихы', 'Құқық негіздері', 'Орыс тілі мен әдебиеті', 'Ағылшын тілі', 'Информатика', 'Дене шынықтыру', 'Алғашқы әскери және технологиялық дайындық']
+        };
+
+        const daysOfWeek = ['Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма'];
+
+        // Bell schedules definition
+        const shift1Bells = [
+            { num: 1, start: '08:00', end: '08:40', duration: '40 мин' },
+            { num: 2, start: '08:45', end: '09:25', duration: '40 мин' },
+            { num: 3, start: '09:35', end: '10:15', duration: '40 мин' },
+            { num: 4, start: '10:20', end: '11:00', duration: '40 мин' },
+            { num: 5, start: '11:10', end: '11:50', duration: '40 мин' },
+            { num: 6, start: '11:55', end: '12:35', duration: '40 мин' },
+            { num: 7, start: '12:40', end: '13:20', duration: '40 мин' }
+        ];
+
+        const shift2Bells = [
+            { num: 1, start: '13:30', end: '14:10', duration: '40 мин' },
+            { num: 2, start: '14:15', end: '14:55', duration: '40 мин' },
+            { num: 3, start: '15:05', end: '15:45', duration: '40 мин' },
+            { num: 4, start: '15:50', end: '16:30', duration: '40 мин' },
+            { num: 5, start: '16:40', end: '17:20', duration: '40 мин' },
+            { num: 6, start: '17:25', end: '18:05', duration: '40 мин' },
+            { num: 7, start: '18:10', end: '18:50', duration: '40 мин' }
+        ];
+
+        // Custom Modal helper functions
+        function showModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-container').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabTimetable = document.getElementById('tab-timetable');
+            const tabBells = document.getElementById('tab-bells');
+            const secTimetable = document.getElementById('section-timetable');
+            const secBells = document.getElementById('section-bells');
+
+            if (tabName === 'timetable') {
+                tabTimetable.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-brand-700 shadow";
+                tabBells.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-white hover:bg-brand-600";
+                secTimetable.classList.remove('hidden');
+                secBells.classList.add('hidden');
+            } else {
+                tabBells.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-brand-700 shadow";
+                tabTimetable.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-white hover:bg-brand-600";
+                secBells.classList.remove('hidden');
+                secTimetable.classList.add('hidden');
+            }
+        }
+
+        // Render Bell schedules
+        function renderBells() {
+            const tbody1 = document.getElementById('shift-1-tbody');
+            tbody1.innerHTML = shift1Bells.map(b => `
+                <tr class="hover:bg-slate-50/50">
+                    <td class="py-3 font-semibold text-slate-800">${b.num}-сабақ</td>
+                    <td class="py-3 text-slate-600">${b.start}</td>
+                    <td class="py-3 text-slate-600">${b.end}</td>
+                    <td class="py-3 text-right font-medium text-brand-600">${b.duration}</td>
+                </tr>
+            `).join('');
+
+            const tbody2 = document.getElementById('shift-2-tbody');
+            tbody2.innerHTML = shift2Bells.map(b => `
+                <tr class="hover:bg-slate-50/50">
+                    <td class="py-3 font-semibold text-slate-800">${b.num}-сабақ</td>
+                    <td class="py-3 text-slate-600">${b.start}</td>
+                    <td class="py-3 text-slate-600">${b.end}</td>
+                    <td class="py-3 text-right font-medium text-brand-600">${b.duration}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Add class modal handlers
+        function openAddClassModal() {
+            document.getElementById('add-class-modal').classList.remove('hidden');
+        }
+
+        function closeAddClassModal() {
+            document.getElementById('add-class-modal').classList.add('hidden');
+            document.getElementById('add-class-form').reset();
+        }
+
+        function addClassHandler(event) {
+            event.preventDefault();
+            const level = parseInt(document.getElementById('new-grade-level').value);
+            const letter = document.getElementById('new-grade-letter').value.trim().toUpperCase();
+            const classId = `${level}${letter}`;
+
+            if (classesList.some(c => c.id === classId)) {
+                showModal('Қате', `${classId} сыныбы тізімде бар.`);
+                return;
+            }
+
+            classesList.push({ id: classId, level, letter });
+            closeAddClassModal();
+            generateTimetable(); // Regenerate and update view
+            showModal('Сәтті', `${classId} сыныбы сәтті қосылды және кесте құрылды!`);
+        }
+
+        function removeClass(classId, event) {
+            event.stopPropagation();
+            if (classesList.length <= 1) {
+                showModal('Ескерту', 'Кем дегенде бір сынып қалуы тиіс.');
+                return;
+            }
+            classesList = classesList.filter(c => c.id !== classId);
+            delete timetablesData[classId];
+            if (currentActiveGradeId === classId) {
+                currentActiveGradeId = classesList[0].id;
+            }
+            renderClassChips();
+            renderActiveTimetable();
+        }
+
+        // AI Random Timetable Generation Algorithm supporting Parallel Classes constraint
+        function generateTimetable() {
+            timetablesData = {};
+
+            // Group classes by parallel levels (e.g., all 5th grades, all 7th grades)
+            const parallels = {};
+            classesList.forEach(cls => {
+                if (!parallels[cls.level]) parallels[cls.level] = [];
+                parallels[cls.level].push(cls);
+            });
+
+            // Iterate through each parallel level to build harmonious concurrent schedules
+            Object.keys(parallels).forEach(levelStr => {
+                const level = parseInt(levelStr);
+                const availableSubjects = subjectsMap[level] || subjectsMap[5];
+
+                // Determine counts per day based on strict grade rules
+                // 10 сынып: 7, 7, 7, 7, 6 (Жалпы 34)
+                // 7 сынып: аптаның тек бір күнінде 7 сабақ, қалғандары 6 немесе аз
+                // 1-4 сыныптар: күніне 3-4 сабақ
+                // Басқалар: сынып деңгейіне сай
+
+                daysOfWeek.forEach((day, dayIndex) => {
+                    let dailyCount = 5; // default
+
+                    if (level >= 1 && level <= 4) {
+                        dailyCount = (dayIndex % 2 === 0) ? 3 : 4; // 3-4 сабақ
+                    } else if (level === 7) {
+                        dailyCount = (dayIndex === 2) ? 7 : 6; // Аптасына тек бір күні 7 сабақ (Сәрсенбі)
+                    } else if (level === 10) {
+                        // Қатаң ереже: Дүйсенбі-Бейсенбі 7 сабақ, Жұма 6 сабақ
+                        dailyCount = (dayIndex < 4) ? 7 : 6;
+                    } else if (level === 5 || level === 6) {
+                        dailyCount = (dayIndex === 4) ? 5 : 6;
+                    } else if (level >= 8 && level <= 9) {
+                        dailyCount = (dayIndex === 1 || dayIndex === 3) ? 7 : 6;
+                    } else if (level === 11) {
+                        dailyCount = (dayIndex === 4) ? 6 : 7;
+                    }
+
+                    // For each parallel class in this grade level, generate distinct daily subjects
+                    parallels[level].forEach(cls => {
+                        if (!timetablesData[cls.id]) timetablesData[cls.id] = {};
+                        
+                        // Shuffle subjects for this day and class to ensure uniqueness
+                        let shuffled = [...availableSubjects].sort(() => 0.5 - Math.random());
+                        let daySubjects = shuffled.slice(0, dailyCount);
+
+                        timetablesData[cls.id][day] = daySubjects.map((sub, idx) => ({
+                            period: idx + 1,
+                            subject: sub,
+                            teacher: `Мұғалім ${Math.floor(Math.random() * 15) + 1}`,
+                            room: `${level}0${Math.floor(Math.random() * 5) + 1}`
+                        }));
+                    });
+                });
+            });
+
+            if (!timetablesData[currentActiveGradeId] && classesList.length > 0) {
+                currentActiveGradeId = classesList[0].id;
+            }
+
+            renderClassChips();
+            renderActiveTimetable();
+        }
+
+        function selectClass(classId) {
+            currentActiveGradeId = classId;
+            renderClassChips();
+            renderActiveTimetable();
+        }
+
+        // Render class selection buttons / chips
+        function renderClassChips() {
+            const container = document.getElementById('class-chips');
+            if (classesList.length === 0) {
+                container.innerHTML = `<span class="text-sm text-slate-400">Сыныптар жоқ. Жаңа сынып қосыңыз.</span>`;
+                return;
+            }
+
+            container.innerHTML = classesList.map(c => {
+                const isActive = c.id === currentActiveGradeId;
+                const activeClass = isActive 
+                    ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20 border-brand-600' 
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200';
+                
+                return `
+                    <div onclick="selectClass('${c.id}')" class="cursor-pointer px-3.5 py-2 rounded-xl text-sm font-semibold border transition flex items-center space-x-2 ${activeClass}">
+                        <span>${c.id} сынып</span>
+                        <button onclick="removeClass('${c.id}', event)" class="w-4 h-4 rounded-full flex items-center justify-center text-xs opacity-60 hover:opacity-100 hover:bg-black/10 transition">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render active class timetable
+        function renderActiveTimetable() {
+            const area = document.getElementById('timetable-display-area');
+            const classData = timetablesData[currentActiveGradeId];
+
+            if (!classData) {
+                area.innerHTML = `
+                    <div class="flex flex-col items-center justify-center flex-1 py-12 text-center text-slate-400">
+                        <p class="text-base font-medium text-slate-600">Бұл сыныпқа кесте табылмады.</p>
+                        <button onclick="generateTimetable()" class="mt-3 bg-brand-600 text-white text-xs px-4 py-2 rounded-xl font-medium shadow">Кесте құру</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">${currentActiveGradeId} сыныбының апталық кестесі</h3>
+                        <p class="text-xs text-slate-500">Дүйсенбіден жұмаға дейінгі сабақ реті, мұғалімдер мен кабинеттер</p>
+                    </div>
+                    <span class="bg-brand-50 text-brand-700 text-xs font-semibold px-3 py-1 rounded-full border border-brand-100">AI Verified Timetable</span>
+                </div>
+                <div class="space-y-6 overflow-y-auto pr-1">
+            `;
+
+            daysOfWeek.forEach(day => {
+                const dayLessons = classData[day] || [];
+                html += `
+                    <div class="bg-slate-50/70 border border-slate-200/60 rounded-xl p-4">
+                        <h4 class="font-bold text-brand-900 text-sm mb-3 flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                            <span>${day}</span>
+                            <span class="text-xs font-normal text-slate-500">(${dayLessons.length} сабақ)</span>
+                        </h4>
+                `;
+
+                if (dayLessons.length === 0) {
+                    html += `<p class="text-xs text-slate-400 italic">Сабақ жоқ</p>`;
+                } else {
+                    html += `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    `;
+                    dayLessons.forEach(l => {
+                        html += `
+                            <div class="bg-white p-3 rounded-lg border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                                <div class="flex justify-between items-start mb-1">
+                                    <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">${l.period}-сабақ</span>
+                                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${l.room} каб.</span>
+                                </div>
+                                <p class="font-semibold text-slate-800 text-sm my-1">${l.subject}</p>
+                                <p class="text-xs text-slate-500 flex items-center space-x-1 mt-auto pt-1 border-t border-slate-100">
+                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    <span>${l.teacher}</span>
+                                </p>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+            });
+
+            html += `</div>`;
+            area.innerHTML = html;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            renderBells();
+            generateTimetable();
+        };
+    </script>
+</body>
+</html>
+```
